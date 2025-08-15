@@ -1,0 +1,6 @@
+[
+  { "name": "Alice", "status": "On Shift" },
+  { "name": "Bob", "status": "Off Shift" },
+  { "name": "Charlie", "status": "On Shift" }
+]
+

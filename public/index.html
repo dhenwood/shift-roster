@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Shift Roster</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+    }
+    table {
+      border-collapse: collapse;
+      width: 50%;
+      margin: 20px auto;
+    }
+    th, td {
+      border: 1px solid #ccc;
+      padding: 10px;
+    }
+    select {
+      padding: 5px;
+    }
+  </style>
+</head>
+<body>
+  <h2>Shift Roster</h2>
+  <table id="shiftTable">
+    <thead>
+      <tr>
+        <th>Name</th>
+        <th>Status</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+
+  <script>
+    let people = [];
+
+    async function loadData() {
+      const res = await fetch("/data");
+      people = await res.json();
+      renderTable();
+    }
+
+    function renderTable() {
+      const tbody = document.querySelector("#shiftTable tbody");
+      tbody.innerHTML = "";
+      people.forEach((person, index) => {
+        const row = document.createElement("tr");
+
+        const nameCell = document.createElement("td");
+        nameCell.textContent = person.name;
+        row.appendChild(nameCell);
+
+        const statusCell = document.createElement("td");
+        const select = document.createElement("select");
+
+        ["On Shift", "Off Shift"].forEach(status => {
+          const option = document.createElement("option");
+          option.value = status;
+          option.textContent = status;
+          if (person.status === status) option.selected = true;
+          select.appendChild(option);
+        });
+
+        select.addEventListener("change", () => {
+          people[index].status = select.value;
+          saveData();
+        });
+
+        statusCell.appendChild(select);
+        row.appendChild(statusCell);
+        tbody.appendChild(row);
+      });
+    }
+
+    async function saveData() {
+      await fetch("/data", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(people)
+      });
+    }
+
+    loadData();
+  </script>
+</body>
+</html>
+
